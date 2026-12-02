@@ -1,0 +1,17 @@
+{
+  "name": "보윤이 수학 2-2 · 시각과 시간",
+  "short_name": "보윤이 수학",
+  "description": "초등 수학 2-2 4단원 시각과 시간 태블릿 학습 웹앱",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFFBF2",
+  "theme_color": "#FF6B4A",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
