@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { FlipHorizontal, RotateCcw, Sparkles } from 'lucide-react';
+import { BookOpen, FlipHorizontal, RotateCcw, Sparkles } from 'lucide-react';
 import { AnalogClock } from './AnalogClock';
+import { ConceptModal } from './ConceptModal';
+import { CONCEPT_ORDER, CONCEPTS } from '../data/concepts';
 
 const MONTHS = [
   { m: 1, days: 31, kind: 'big', desc: '큰달 (31일)' },
@@ -22,6 +24,7 @@ export const ClockLab: React.FC = () => {
   const [mirrored, setMirrored] = useState(false);
   const [showMinGuide, setShowMinGuide] = useState(true);
   const [selectedMonth, setSelectedMonth] = useState(4);
+  const [conceptIdx, setConceptIdx] = useState<number | null>(null);
 
   const normTotal = ((totalMin % 720) + 720) % 720;
   const hour = Math.floor(normTotal / 60) || 12;
@@ -264,6 +267,45 @@ export const ClockLab: React.FC = () => {
           </div>
         </section>
       </div>
+
+      {/* 4단원 개념 사전 */}
+      <section className="panel-card">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+          <BookOpen size={22} color="#3B82F6" />
+          <h3 className="display-font" style={{ margin: 0, fontSize: '1.35rem' }}>
+            4단원 개념 사전 (눌러서 배워요!)
+          </h3>
+        </div>
+        <p style={{ margin: '0 0 14px', fontSize: '0.9rem', color: '#64748B', fontWeight: 600 }}>
+          궁금한 개념을 누르면 그림과 예제로 차근차근 설명해 줘요.
+        </p>
+        <div className="concept-dict-grid">
+          {CONCEPT_ORDER.map((id, i) => {
+            const c = CONCEPTS[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                className="concept-dict-btn"
+                style={{ ['--c' as string]: c.color }}
+                onClick={() => setConceptIdx(i)}
+              >
+                <span className="concept-dict-emoji">{c.emoji}</span>
+                <span className="concept-dict-title">{c.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {conceptIdx !== null && (
+        <ConceptModal
+          concepts={CONCEPT_ORDER.map((id) => CONCEPTS[id])}
+          initialIndex={conceptIdx}
+          heading="4단원 개념 사전"
+          onClose={() => setConceptIdx(null)}
+        />
+      )}
     </div>
   );
 };

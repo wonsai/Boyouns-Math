@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   ChevronLeft,
   Lightbulb,
@@ -19,6 +20,8 @@ import { gradeAnswer, isAnswerFilled } from '../utils/grading';
 import { calcStars } from '../utils/storage';
 import { QuestionInputWidget } from './QuestionInputWidget';
 import { Scratchpad } from './Scratchpad';
+import { ConceptModal } from './ConceptModal';
+import { getConceptsForQuestion } from '../data/concepts';
 
 interface TestRunnerProps {
   session: ActiveSession;
@@ -50,6 +53,7 @@ export const TestRunner: React.FC<TestRunnerProps> = ({
   const [showPad, setShowPad] = useState<boolean>(() => window.innerWidth >= 960);
   const [showHint, setShowHint] = useState(false);
   const [zoomImg, setZoomImg] = useState<{ src: string; caption?: string } | null>(null);
+  const [showConcept, setShowConcept] = useState(false);
 
   const currentQ = questions[session.currentIndex];
   const total = questions.length;
@@ -249,6 +253,9 @@ export const TestRunner: React.FC<TestRunnerProps> = ({
   const topicInfo = TOPIC_META[currentQ.topic];
   const praiseMsg = PRAISE[session.currentIndex % PRAISE.length];
   const isLocked = session.mode === 'practice' ? isCurrentChecked : isCurrentChecked;
+  const qConcepts = getConceptsForQuestion(currentQ);
+  // 실전 시험에서는 채점 전 개념 보기를 숨겨요(힌트가 되지 않도록)
+  const canSeeConcept = qConcepts.length > 0 && (session.mode === 'practice' || isCurrentChecked);
 
   return (
     <div className="runner-shell">
@@ -323,6 +330,16 @@ export const TestRunner: React.FC<TestRunnerProps> = ({
             <span className="q-topic-tag">
               {topicInfo.emoji} {topicInfo.short}
             </span>
+            {canSeeConcept && (
+              <button
+                type="button"
+                className="btn btn-sm concept-open-btn"
+                onClick={() => setShowConcept(true)}
+                title={qConcepts.map((c) => c.title).join(', ')}
+              >
+                <BookOpen size={16} /> 개념 배우기
+              </button>
+            )}
           </div>
 
           <h2 className="q-prompt">{currentQ.prompt}</h2>
@@ -426,11 +443,18 @@ export const TestRunner: React.FC<TestRunnerProps> = ({
               <div className="explanation-box">
                 <strong>📘 풀이:</strong> {currentQ.explanation}
               </div>
-              {!isCurrentCorrect && session.mode === 'practice' && (
-                <div>
-                  <button type="button" className="btn btn-sm btn-secondary" onClick={handleRetryCurrent}>
-                    <RotateCcw size={16} /> 이 문제 다시 풀어보기
-                  </button>
+              {(!isCurrentCorrect || canSeeConcept) && (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {!isCurrentCorrect && session.mode === 'practice' && (
+                    <button type="button" className="btn btn-sm btn-secondary" onClick={handleRetryCurrent}>
+                      <RotateCcw size={16} /> 이 문제 다시 풀어보기
+                    </button>
+                  )}
+                  {canSeeConcept && (
+                    <button type="button" className="btn btn-sm concept-open-btn" onClick={() => setShowConcept(true)}>
+                      <BookOpen size={16} /> {isCurrentCorrect ? '개념 한 번 더 정리하기' : '개념 다시 공부하기'}
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -479,6 +503,16 @@ export const TestRunner: React.FC<TestRunnerProps> = ({
         {/* Live Tablet Scratchpad */}
         {showPad && <Scratchpad resetKey={currentQ.id} />}
       </main>
+
+      {/* Concept Learning Modal */}
+      {showConcept && (
+        <ConceptModal
+          key={currentQ.id}
+          concepts={qConcepts}
+          heading={`${session.currentIndex + 1}번 문제 개념 배우기`}
+          onClose={() => setShowConcept(false)}
+        />
+      )}
 
       {/* Image Zoom Lightbox */}
       {zoomImg && (

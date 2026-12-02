@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Award, BookMarked, Clock, Home, RotateCcw, Star } from 'lucide-react';
+import { Award, BookMarked, Clock, Dices, Home, RotateCcw, Star } from 'lucide-react';
 import testsRaw from './data/tests.json';
 import type { ActiveSession, MathTest, Question, StudyMode, UserProgress } from './types';
 import {
@@ -14,9 +14,10 @@ import { HomeView } from './components/HomeView';
 import { ClockLab } from './components/ClockLab';
 import { ReviewHub } from './components/ReviewHub';
 import { ProgressView } from './components/ProgressView';
+import { RandomQuiz } from './components/RandomQuiz';
 import { TestRunner } from './components/TestRunner';
 
-type TabId = 'home' | 'clock' | 'review' | 'progress';
+type TabId = 'home' | 'random' | 'clock' | 'review' | 'progress';
 
 const TESTS = testsRaw as MathTest[];
 
@@ -62,13 +63,13 @@ export function App() {
     setProgress((prev) => updateActiveSession(prev, session));
   };
 
-  const startCustomSession = (questionIds: string[], title: string) => {
+  const startCustomSession = (questionIds: string[], title: string, mode: StudyMode = 'practice') => {
     if (questionIds.length === 0) return;
     const session: ActiveSession = {
       sessionId: `custom-${Date.now()}`,
       testId: `custom-${Date.now()}`,
       title,
-      mode: 'practice',
+      mode,
       questionIds,
       currentIndex: 0,
       answers: {},
@@ -145,6 +146,14 @@ export function App() {
             </button>
             <button
               type="button"
+              className={`nav-tab ${tab === 'random' ? 'active' : ''}`}
+              onClick={() => setTab('random')}
+            >
+              <Dices size={18} />
+              <span>랜덤 문제</span>
+            </button>
+            <button
+              type="button"
               className={`nav-tab ${tab === 'clock' ? 'active' : ''}`}
               onClick={() => setTab('clock')}
             >
@@ -185,6 +194,13 @@ export function App() {
             onStartTest={startTest}
             onResumeSession={(sess) => setRunningSession(sess)}
             onDiscardSession={() => setProgress((prev) => updateActiveSession(prev, null))}
+          />
+        )}
+        {tab === 'random' && (
+          <RandomQuiz
+            tests={TESTS}
+            progress={progress}
+            onStart={startCustomSession}
           />
         )}
         {tab === 'clock' && <ClockLab />}
